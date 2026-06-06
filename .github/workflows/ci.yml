@@ -1,0 +1,68 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: secure_login_hub_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup .NET 8
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 8.0.x
+
+    - name: Restore dependencies
+      run: dotnet restore src/SecureLoginHub.sln
+
+    - name: Build
+      run: dotnet build src/SecureLoginHub.sln --no-restore -c Release
+
+    - name: Run Unit Tests
+      run: dotnet test src/SecureLoginHub.UnitTests/SecureLoginHub.UnitTests.csproj --no-build -c Release --logger trx --collect:"XPlat Code Coverage" --settings src/CodeCoverage.runsettings
+
+    - name: Run Architecture Tests
+      run: dotnet test src/SecureLoginHub.ArchitectureTests/SecureLoginHub.ArchitectureTests.csproj --no-build -c Release --logger trx
+
+    - name: Run Integration Tests
+      run: dotnet test src/SecureLoginHub.IntegrationTests/SecureLoginHub.IntegrationTests.csproj --no-build -c Release --logger trx
+      env:
+        ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Database=secure_login_hub_test;Username=postgres;Password=postgres"
+
+    - name: Upload Test Results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: test-results
+        path: '**/TestResults/**'
+
+    - name: Upload Coverage Report
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: coverage-results
+        path: '**/coverage.cobertura.xml'
+
+    - name: Build Docker Image
+      run: docker build -t secure-login-hub-api:latest -f src/Dockerfile src/

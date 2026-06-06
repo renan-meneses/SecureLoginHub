@@ -1,0 +1,77 @@
+version: '3.8'
+
+networks:
+  secure-login-hub-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: secure-login-hub-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-secure_login_hub}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - secure-login-hub-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  secure-login-hub-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: secure-login-hub-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: ${ASPNETCORE_URLS:-http://+:8080}
+      ConnectionStrings__DefaultConnection: ${CONNECTION_STRING:-Host=postgres;Port=5432;Database=secure_login_hub;Username=postgres;Password=postgres}
+      JwtToken__Issuer: ${JWT_ISSUER:-SecureLoginHub}
+      JwtToken__Audience: ${JWT_AUDIENCE:-SecureLoginHubClients}
+      JwtToken__Secret: ${JWT_SECRET:-change-this-secret-in-production-must-be-at-least-32-chars}
+      JwtToken__AccessTokenExpirationMinutes: ${JWT_ACCESS_TOKEN_EXPIRATION_MINUTES:-15}
+      Cors__AllowedOrigins__0: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+      Serilog__MinimumLevel__Default: ${SERILOG_MINIMUM_LEVEL:-Information}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - secure-login-hub-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: secure-login-hub-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@securelogin.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+    networks:
+      - secure-login-hub-network
+    restart: unless-stopped

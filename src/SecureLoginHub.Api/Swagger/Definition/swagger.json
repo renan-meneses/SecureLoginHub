@@ -1,0 +1,11 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "SecureLoginHub API",
+    "version": "v1",
+    "description": "Production-ready Login API for user authentication, JWT token generation, refresh token management, role and permission management, and API client access-key validation."
+  },
+  "servers": [
+    { "url": "/api/v1" }
+  ]
+}

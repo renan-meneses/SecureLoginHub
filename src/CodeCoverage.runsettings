@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <Format>json,cobertura,lcov</Format>
+          <ExcludeByAttribute>Obsolete,GeneratedCodeAttribute,CompilerGeneratedAttribute</ExcludeByAttribute>
+          <ExcludeByFile>**/*Designer.cs,**/*.g.cs,**/*.g.i.cs</ExcludeByFile>
+          <Include>[*]*</Include>
+          <Exclude>
+            [SecureLoginHub.Api.Program]*
+            [SecureLoginHub.Api.Bootstrapper]*
+            [*]SecureLoginHub.Domain.Dto*
+            [*]SecureLoginHub.Domain.Resources*
+            [*]SecureLoginHub.Domain.Exceptions*
+          </Exclude>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

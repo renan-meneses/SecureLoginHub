@@ -1,0 +1,133 @@
+## .NET
+bin/
+obj/
+*.exe
+*.dll
+*.pdb
+*.xml
+*.nupkg
+*.exe.config
+*.runtimconfig.json
+*.dll.config
+*.log
+*.svclog
+*.svcinfo
+*.cache
+*.ilk
+*.meta
+*.obj
+*.pch
+*.pgc
+*.pgd
+*.rsp
+*.sbr
+*.scc
+*.tlb
+*.tlh
+*.tmp
+*.vspscc
+*.vssscc
+*.resources
+*.csproj.user
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+*.userprefs
+*.dbmdl
+*.jfm
+*.msi
+nuget.exe
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+packages/
+.vs/
+*.ProjectImports.zip
+
+## Visual Studio
+.vs/
+*.csproj.user
+*.dbmdl
+*.jfm
+
+## JetBrains Rider
+.idea/
+*.sln.iml
+*.rider
+
+## VS Code
+.vscode/
+*.code-workspace
+
+## Environment
+.env
+.env.local
+.env.*.local
+*.env
+
+## Docker
+docker-compose.override.yml
+.docker/
+
+## Logs
+logs/
+*.log
+nlog-*
+serilog-*
+
+## Coverage
+coverage/
+*.coverage
+*.coveragexml
+*.opencover.xml
+coverage.json
+lcov.info
+*.cobertura.xml
+coverage/
+Coverlet/
+TestResults/
+
+## Test
+TestResults/
+[Rr]eport/
+
+## EF Core Migrations
+**/Migrations/
+
+## NuGet
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nupkg
+nuget.exe
+
+## OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+## Temp
+*.tmp
+*.temp
+*.bak
+*.old
+*.orig
+
+## Secrets
+**/appsettings.Secrets.json
+**/appsettings.Local.json
+secrets.json
+
+## Project specific
+src/*/Properties/launchSettings.json
